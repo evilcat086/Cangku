@@ -1,0 +1,723 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>简账 · 手机记账本</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+        }
+
+        body {
+            background: #f7f8fc;
+            padding: 16px 12px 30px;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            color: #1e293b;
+        }
+
+        .app {
+            max-width: 480px;
+            margin: 0 auto;
+            width: 100%;
+        }
+
+        /* 顶部卡片：本月支出 */
+        .summary-card {
+            background: linear-gradient(145deg, #1e3a5f, #0b253b);
+            color: white;
+            border-radius: 24px;
+            padding: 20px 20px 18px;
+            box-shadow: 0 10px 20px rgba(0, 20, 30, 0.2);
+            margin-bottom: 22px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            backdrop-filter: blur(4px);
+        }
+
+        .summary-label {
+            font-size: 16px;
+            font-weight: 400;
+            opacity: 0.8;
+            letter-spacing: 0.3px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .summary-label span {
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 20px;
+            padding: 3px 10px;
+            font-size: 13px;
+            font-weight: 500;
+        }
+
+        .summary-amount {
+            font-size: 34px;
+            font-weight: 700;
+            letter-spacing: -0.5px;
+            line-height: 1.2;
+        }
+
+        .summary-amount small {
+            font-size: 16px;
+            font-weight: 500;
+            opacity: 0.7;
+            margin-left: 4px;
+        }
+
+        /* 输入区域 */
+        .input-group {
+            background: white;
+            border-radius: 22px;
+            padding: 18px 16px;
+            box-shadow: 0 6px 16px rgba(0, 0, 0, 0.03);
+            margin-bottom: 20px;
+            border: 1px solid #eef1f7;
+        }
+
+        .row {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 12px;
+            align-items: center;
+        }
+
+        .row:last-child {
+            margin-bottom: 0;
+        }
+
+        .input-field {
+            background: #f2f5fa;
+            border: 1px solid #e2e8f0;
+            border-radius: 16px;
+            padding: 14px 16px;
+            font-size: 16px;
+            width: 100%;
+            outline: none;
+            transition: all 0.15s;
+            color: #1e293b;
+        }
+
+        .input-field:focus {
+            border-color: #3b6e9f;
+            background: white;
+            box-shadow: 0 0 0 3px rgba(59, 110, 159, 0.1);
+        }
+
+        .input-field::placeholder {
+            color: #94a3b8;
+            font-weight: 400;
+        }
+
+        .amount-input {
+            flex: 2;
+            min-width: 120px;
+        }
+
+        .date-input {
+            flex: 1.2;
+            min-width: 130px;
+            color: #1e293b;
+        }
+
+        .note-input {
+            flex: 1;
+        }
+
+        .btn-save {
+            background: #1e3a5f;
+            border: none;
+            border-radius: 16px;
+            padding: 16px 20px;
+            font-size: 16px;
+            font-weight: 600;
+            color: white;
+            width: 100%;
+            cursor: pointer;
+            transition: all 0.15s;
+            letter-spacing: 0.5px;
+            margin-top: 6px;
+            box-shadow: 0 6px 12px rgba(20, 50, 80, 0.15);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .btn-save:active {
+            background: #112b42;
+            transform: scale(0.98);
+        }
+
+        .btn-save:disabled {
+            opacity: 0.5;
+            pointer-events: none;
+        }
+
+        /* 记录列表区域 */
+        .list-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+            padding: 0 4px;
+        }
+
+        .list-title {
+            font-size: 17px;
+            font-weight: 600;
+            color: #1e293b;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .list-title span {
+            background: #e2e8f0;
+            border-radius: 30px;
+            font-size: 13px;
+            padding: 2px 10px;
+            color: #334155;
+            font-weight: 500;
+        }
+
+        .btn-export {
+            background: transparent;
+            border: 1px solid #cbd5e1;
+            border-radius: 30px;
+            padding: 8px 16px;
+            font-size: 14px;
+            font-weight: 500;
+            color: #1e3a5f;
+            cursor: pointer;
+            transition: all 0.15s;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            -webkit-tap-highlight-color: transparent;
+            background: white;
+        }
+
+        .btn-export:active {
+            background: #eef2f6;
+            transform: scale(0.96);
+        }
+
+        .records-container {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .record-item {
+            background: white;
+            border-radius: 20px;
+            padding: 16px 16px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.02);
+            border: 1px solid #eef2f7;
+            transition: all 0.1s;
+        }
+
+        .record-info {
+            flex: 1;
+            min-width: 0;
+            padding-right: 12px;
+        }
+
+        .record-main {
+            display: flex;
+            align-items: baseline;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin-bottom: 6px;
+        }
+
+        .record-amount {
+            font-size: 20px;
+            font-weight: 700;
+            color: #0f2a3f;
+            letter-spacing: -0.3px;
+        }
+
+        .record-note {
+            font-size: 15px;
+            color: #475569;
+            font-weight: 400;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            max-width: 140px;
+        }
+
+        .record-date {
+            font-size: 12px;
+            color: #7e8b9d;
+            background: #f1f5f9;
+            padding: 4px 10px;
+            border-radius: 30px;
+            display: inline-block;
+            font-weight: 500;
+        }
+
+        .btn-delete {
+            background: #fee9e7;
+            border: none;
+            border-radius: 40px;
+            width: 44px;
+            height: 44px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 22px;
+            color: #b91c1c;
+            cursor: pointer;
+            transition: all 0.15s;
+            flex-shrink: 0;
+            -webkit-tap-highlight-color: transparent;
+            font-weight: 300;
+            line-height: 1;
+        }
+
+        .btn-delete:active {
+            background: #fecaca;
+            transform: scale(0.92);
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 40px 20px;
+            color: #94a3b8;
+            background: white;
+            border-radius: 22px;
+            border: 1px dashed #d1d9e6;
+            font-size: 15px;
+            margin-top: 8px;
+        }
+
+        /* 安全区域适配 (iPhone刘海等) */
+        @supports (padding-bottom: env(safe-area-inset-bottom)) {
+            body {
+                padding-bottom: calc(20px + env(safe-area-inset-bottom));
+            }
+        }
+
+        /* 防止输入框缩放 */
+        input, button {
+            font-size: 16px;
+            transform: scale(1);
+        }
+
+        /* 数字输入框去掉上下箭头 */
+        input[type=number]::-webkit-inner-spin-button,
+        input[type=number]::-webkit-outer-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+        input[type=number] {
+            -moz-appearance: textfield;
+            appearance: textfield;
+        }
+
+        .footer-hint {
+            font-size: 12px;
+            color: #94a3b8;
+            text-align: center;
+            margin-top: 24px;
+            padding: 0 4px;
+        }
+    </style>
+</head>
+<body>
+    <div class="app">
+        <!-- 顶部本月总支出 -->
+        <div class="summary-card">
+            <div class="summary-label">
+                📅 本月支出
+                <span id="currentMonthLabel">--</span>
+            </div>
+            <div class="summary-amount" id="monthlyTotalDisplay">
+                ¥0.00<small></small>
+            </div>
+        </div>
+
+        <!-- 输入区域 -->
+        <div class="input-group">
+            <div class="row">
+                <input type="number" id="amountInput" class="input-field amount-input" placeholder="金额" min="0" step="0.01" inputmode="decimal">
+                <input type="date" id="dateInput" class="input-field date-input">
+            </div>
+            <div class="row">
+                <input type="text" id="noteInput" class="input-field note-input" placeholder="备注 (例如: 午餐)" maxlength="30">
+            </div>
+            <button class="btn-save" id="saveBtn">➕ 保存记录</button>
+        </div>
+
+        <!-- 记录列表头部 (含导出按钮) -->
+        <div class="list-header">
+            <div class="list-title">
+                所有记录 <span id="recordCount">0</span>
+            </div>
+            <button class="btn-export" id="exportBtn">
+                ⬇ 导出CSV
+            </button>
+        </div>
+
+        <!-- 记录容器 -->
+        <div class="records-container" id="recordsContainer">
+            <!-- 动态渲染记录 -->
+        </div>
+        <div class="footer-hint">
+            数据保存在浏览器本地，清除缓存会丢失
+        </div>
+    </div>
+
+    <script>
+        (function() {
+            // ---------- 常量 ----------
+            const STORAGE_KEY = 'mobile_ledger_records_v1';
+
+            // ---------- 状态 ----------
+            let records = [];            // 记录数组 { id, amount, note, date }
+
+            // ---------- DOM 元素 ----------
+            const amountInput = document.getElementById('amountInput');
+            const dateInput = document.getElementById('dateInput');
+            const noteInput = document.getElementById('noteInput');
+            const saveBtn = document.getElementById('saveBtn');
+            const recordsContainer = document.getElementById('recordsContainer');
+            const monthlyTotalDisplay = document.getElementById('monthlyTotalDisplay');
+            const currentMonthLabel = document.getElementById('currentMonthLabel');
+            const recordCountSpan = document.getElementById('recordCount');
+            const exportBtn = document.getElementById('exportBtn');
+
+            // ---------- 工具函数 ----------
+            // 格式化日期为 YYYY-MM-DD (用于input和存储)
+            function formatDateForInput(date) {
+                const y = date.getFullYear();
+                const m = String(date.getMonth() + 1).padStart(2, '0');
+                const d = String(date.getDate()).padStart(2, '0');
+                return `${y}-${m}-${d}`;
+            }
+
+            // 格式化显示日期 (例如: 3月15日 或 2025年3月15日 如果跨年显示年份)
+            function formatDisplayDate(dateStr) {
+                if (!dateStr) return '';
+                const parts = dateStr.split('-');
+                if (parts.length !== 3) return dateStr;
+                const year = parseInt(parts[0], 10);
+                const month = parseInt(parts[1], 10);
+                const day = parseInt(parts[2], 10);
+                const now = new Date();
+                const currentYear = now.getFullYear();
+
+                if (year === currentYear) {
+                    return `${month}月${day}日`;
+                } else {
+                    return `${year}年${month}月${day}日`;
+                }
+            }
+
+            // 获取当前月份字符串 YYYY-MM (用于比较本月)
+            function getCurrentYearMonth() {
+                const now = new Date();
+                return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+            }
+
+            // 更新月份标签
+            function updateMonthLabel() {
+                const now = new Date();
+                const year = now.getFullYear();
+                const month = now.getMonth() + 1;
+                currentMonthLabel.textContent = `${year}年${month}月`;
+            }
+
+            // ---------- 计算本月总支出 ----------
+            function calculateMonthlyTotal() {
+                const currentYearMonth = getCurrentYearMonth(); // "YYYY-MM"
+                let total = 0;
+                records.forEach(rec => {
+                    // rec.date 格式 YYYY-MM-DD
+                    if (rec.date && rec.date.startsWith(currentYearMonth)) {
+                        total += rec.amount;
+                    }
+                });
+                return total;
+            }
+
+            // 更新顶部显示
+            function updateSummary() {
+                const total = calculateMonthlyTotal();
+                monthlyTotalDisplay.innerHTML = `¥${total.toFixed(2)}<small></small>`;
+            }
+
+            // ---------- 渲染记录列表 ----------
+            function renderRecords() {
+                if (!recordsContainer) return;
+
+                if (records.length === 0) {
+                    recordsContainer.innerHTML = `<div class="empty-state">📭 还没有记账记录<br>添加第一笔支出吧</div>`;
+                    recordCountSpan.textContent = '0';
+                    updateSummary();
+                    return;
+                }
+
+                // 按日期降序 (同日期按id降序, 新添加的在上)
+                const sorted = [...records].sort((a, b) => {
+                    if (a.date > b.date) return -1;
+                    if (a.date < b.date) return 1;
+                    return b.id - a.id; // id越大越新
+                });
+
+                let html = '';
+                sorted.forEach(rec => {
+                    const displayDate = formatDisplayDate(rec.date);
+                    // 确保金额显示两位小数
+                    const amountStr = rec.amount.toFixed(2);
+                    // 防止XSS - 转义备注
+                    const safeNote = rec.note ? rec.note.replace(/</g, '&lt;').replace(/>/g, '&gt;') : '';
+
+                    html += `
+                        <div class="record-item" data-id="${rec.id}">
+                            <div class="record-info">
+                                <div class="record-main">
+                                    <span class="record-amount">¥${amountStr}</span>
+                                    ${safeNote ? `<span class="record-note">${safeNote}</span>` : '<span class="record-note" style="color:#a0aec0;">无备注</span>'}
+                                </div>
+                                <span class="record-date">${displayDate}</span>
+                            </div>
+                            <button class="btn-delete" data-id="${rec.id}" title="删除">✕</button>
+                        </div>
+                    `;
+                });
+
+                recordsContainer.innerHTML = html;
+                recordCountSpan.textContent = records.length;
+                updateSummary();
+            }
+
+            // ---------- 从 localStorage 加载 ----------
+            function loadRecords() {
+                try {
+                    const stored = localStorage.getItem(STORAGE_KEY);
+                    if (stored) {
+                        const parsed = JSON.parse(stored);
+                        if (Array.isArray(parsed)) {
+                            // 过滤非法数据，保证每个记录有字段
+                            records = parsed.filter(item => 
+                                item && typeof item === 'object' &&
+                                typeof item.amount === 'number' && !isNaN(item.amount) &&
+                                typeof item.date === 'string' && item.date.match(/^\d{4}-\d{2}-\d{2}$/) &&
+                                typeof item.note === 'string'
+                            ).map(item => ({
+                                ...item,
+                                // 确保id存在
+                                id: item.id || Date.now() + Math.floor(Math.random() * 1000)
+                            }));
+                        } else {
+                            records = [];
+                        }
+                    } else {
+                        records = [];
+                    }
+                } catch (e) {
+                    console.warn('读取存储失败', e);
+                    records = [];
+                }
+            }
+
+            // ---------- 保存到 localStorage ----------
+            function saveToStorage() {
+                try {
+                    localStorage.setItem(STORAGE_KEY, JSON.stringify(records));
+                } catch (e) {
+                    alert('存储失败，可能是存储空间已满');
+                }
+            }
+
+            // ---------- 添加记录 ----------
+            function addRecord() {
+                // 金额校验
+                const amountRaw = amountInput.value.trim();
+                if (!amountRaw) {
+                    alert('请输入金额');
+                    amountInput.focus();
+                    return;
+                }
+                const amount = parseFloat(amountRaw);
+                if (isNaN(amount) || amount <= 0) {
+                    alert('金额必须是大于0的数字');
+                    amountInput.value = '';
+                    amountInput.focus();
+                    return;
+                }
+                // 保留两位小数精度（四舍五入）
+                const roundedAmount = Math.round(amount * 100) / 100;
+
+                // 日期校验
+                let dateValue = dateInput.value;
+                if (!dateValue) {
+                    // 若为空则使用今天
+                    dateValue = formatDateForInput(new Date());
+                    dateInput.value = dateValue;
+                }
+                // 验证日期格式
+                if (!dateValue.match(/^\d{4}-\d{2}-\d{2}$/)) {
+                    alert('日期格式无效');
+                    return;
+                }
+
+                // 备注 (可选)
+                const note = noteInput.value.trim() || '';
+
+                // 构建记录
+                const newRecord = {
+                    id: Date.now() + Math.floor(Math.random() * 1000), // 确保唯一
+                    amount: roundedAmount,
+                    note: note,
+                    date: dateValue
+                };
+
+                records.push(newRecord);
+
+                // 保存并重新渲染
+                saveToStorage();
+                renderRecords();
+
+                // 清空输入 (保留日期为今天, 或保留原日期? 保留日期更符合用户习惯，但金额和备注清空)
+                amountInput.value = '';
+                noteInput.value = '';
+                // 日期保留原值 (也可以重置为今天，但保留日期便于连续录入同一天)
+                // 如果日期为空则设为今天
+                if (!dateInput.value) {
+                    dateInput.value = formatDateForInput(new Date());
+                }
+                amountInput.focus();
+
+                // 更新月份标签（跨月可能变化，但基本不变，保险更新）
+                updateMonthLabel();
+            }
+
+            // ---------- 删除记录 ----------
+            function deleteRecord(id) {
+                // 查找并过滤掉
+                const numericId = Number(id);
+                records = records.filter(rec => rec.id !== numericId);
+                saveToStorage();
+                renderRecords();
+                // 如果删除后记录为空，不影响
+            }
+
+            // ---------- 导出CSV ----------
+            function exportCSV() {
+                if (records.length === 0) {
+                    alert('没有记录可导出');
+                    return;
+                }
+
+                // 按日期升序排序导出（方便查看）
+                const sortedForExport = [...records].sort((a, b) => {
+                    if (a.date < b.date) return -1;
+                    if (a.date > b.date) return 1;
+                    return a.id - b.id;
+                });
+
+                // CSV 列: 日期,金额,备注
+                const headers = ['日期', '金额(元)', '备注'];
+                const rows = sortedForExport.map(rec => {
+                    // 转义备注中的双引号，并用双引号包裹字段防止逗号干扰
+                    const escapedNote = rec.note ? rec.note.replace(/"/g, '""') : '';
+                    const escapedDate = rec.date; // 日期格式固定
+                    const amountStr = rec.amount.toFixed(2);
+                    return [escapedDate, amountStr, escapedNote];
+                });
+
+                // 添加BOM处理中文
+                let csvContent = '\uFEFF'; // UTF-8 BOM
+                csvContent += headers.join(',') + '\n';
+                rows.forEach(row => {
+                    // 每个字段用双引号包裹，内部双引号已转义
+                    const rowStr = row.map(field => `"${field}"`).join(',');
+                    csvContent += rowStr + '\n';
+                });
+
+                // 创建下载链接
+                const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+                const url = URL.createObjectURL(blob);
+                const link = document.createElement('a');
+                link.href = url;
+                link.setAttribute('download', `记账导出_${formatDateForInput(new Date())}.csv`);
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
+                URL.revokeObjectURL(url);
+            }
+
+            // ---------- 事件监听 (使用委托处理删除) ----------
+            function setupEventListeners() {
+                // 保存按钮
+                saveBtn.addEventListener('click', addRecord);
+
+                // 回车快捷保存 (在备注输入框按回车)
+                noteInput.addEventListener('keypress', (e) => {
+                    if (e.key === 'Enter') {
+                        e.preventDefault();
+                        addRecord();
+                    }
+                });
+
+                // 删除按钮 (委托)
+                recordsContainer.addEventListener('click', (e) => {
+                    const deleteBtn = e.target.closest('.btn-delete');
+                    if (!deleteBtn) return;
+                    const id = deleteBtn.getAttribute('data-id');
+                    if (id) {
+                        if (confirm('确定要删除这条记录吗？')) {
+                            deleteRecord(id);
+                        }
+                    }
+                });
+
+                // 导出按钮
+                exportBtn.addEventListener('click', exportCSV);
+            }
+
+            // ---------- 初始化 ----------
+            function init() {
+                // 设置日期输入框默认值为今天
+                const today = new Date();
+                dateInput.value = formatDateForInput(today);
+
+                // 加载存储数据
+                loadRecords();
+
+                // 渲染
+                renderRecords();
+                updateMonthLabel();
+                updateSummary();
+
+                // 事件
+                setupEventListeners();
+
+                // 输入金额时自动focus（可选）
+                amountInput.focus();
+            }
+
+            // 启动
+            init();
+        })();
+    </script>
+</body>
+</html>
